@@ -166,6 +166,8 @@ class Wdevs_Tab_Notifier {
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
 		$this->loader->add_action( 'admin_menu', $plugin_admin, 'add_admin_menu' );
 		$this->loader->add_action( 'admin_init', $plugin_admin, 'register_settings' );
+		$this->loader->add_filter( 'admin_footer_text', $plugin_admin, 'admin_footer_text', 20 );
+		$this->loader->add_action( 'wp_ajax_' . Wdevs_Tab_Notifier_Admin::AJAX_ACTION_FOOTER_RATED, $plugin_admin, Wdevs_Tab_Notifier_Admin::AJAX_ACTION_FOOTER_RATED . '_action' );
 
 		$this->loader->add_filter( 'plugin_action_links_' . plugin_basename( dirname( __DIR__ ) . '/' . $this->plugin_name . '.php' ), $plugin_admin, 'add_action_links' );
 

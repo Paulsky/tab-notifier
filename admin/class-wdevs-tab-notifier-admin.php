@@ -52,6 +52,18 @@ class Wdevs_Tab_Notifier_Admin {
 	private $admin_view;
 
 	/**
+	 *
+	 * @since 1.2.6
+	 */
+	const AJAX_ACTION_FOOTER_RATED = 'wdevs_tab_notifier_footer_rated';
+
+	/**
+	 *
+	 * @since 1.2.6
+	 */
+	const AJAX_NONCE_ACTION_FOOTER_RATED = 'wdevs-tab-notifier-footer-rated-nonce';
+
+	/**
 	 * Initialize the class and set its properties.
 	 *
 	 * @param string $plugin_name The name of this plugin.
@@ -287,6 +299,83 @@ class Wdevs_Tab_Notifier_Admin {
 		$actions = array_merge( $actions, $links );
 
 		return $actions;
+	}
+
+	/**
+	 * Change the admin footer text on Tab Return Notifier settings pages.
+	 *
+	 * @param string $footer_text Footer text to be rendered.
+	 *
+	 * @see WC_Admin::admin_footer_text()
+	 *
+	 * @since 1.2.6
+	 */
+	public function admin_footer_text( $footer_text ) {
+		if ( ! current_user_can( 'manage_options' ) || ! $this->is_settings_page() ) {
+			return $footer_text;
+		}
+
+		if ( get_option( 'wdevs_tab_notifier_admin_footer_text_rated' ) ) {
+			return '<span id="footer-thankyou">' . esc_html__( 'Thank you for using Tab Return Notifier.', 'tab-return-notifier' ) . '</span>';
+		}
+
+		$footer_text = sprintf(
+			/* translators: 1: Tab Return Notifier 2: five stars */
+			__( 'If you like %1$s please leave us a %2$s rating. A huge thanks in advance!', 'tab-return-notifier' ),
+			sprintf( '<strong>%s</strong>', esc_html__( 'Tab Return Notifier', 'tab-return-notifier' ) ),
+			'<a href="https://wordpress.org/support/plugin/tab-return-notifier/reviews/?rate=5#new-post" target="_blank" rel="noopener" class="wdevs-tab-notifier-rating-link" aria-label="' . esc_attr__( 'five star', 'tab-return-notifier' ) . '" data-rated="' . esc_attr__( 'Thanks :)', 'tab-return-notifier' ) . '">&#9733;&#9733;&#9733;&#9733;&#9733;</a>'
+		);
+
+		$script = "
+			(function() {
+				'use strict';
+				var ratingLink = document.querySelector('a.wdevs-tab-notifier-rating-link');
+				if (!ratingLink) {
+					return;
+				}
+
+				ratingLink.addEventListener('click', function(e) {
+					var formData = new FormData();
+					formData.append('action', '" . esc_js( self::AJAX_ACTION_FOOTER_RATED ) . "');
+					formData.append('nonce', '" . esc_js( wp_create_nonce( self::AJAX_NONCE_ACTION_FOOTER_RATED ) ) . "');
+
+					fetch('" . esc_js( admin_url( 'admin-ajax.php' ) ) . "', {
+						method: 'POST',
+						body: formData,
+						credentials: 'same-origin'
+					});
+
+					if (e.currentTarget.parentElement) {
+						e.currentTarget.parentElement.textContent = e.currentTarget.getAttribute('data-rated');
+					}
+				});
+			})();
+		";
+
+		$handle = 'wdevs-tab-notifier-admin-footer-rating';
+		wp_register_script( $handle, '', array(), $this->version, true );
+		wp_enqueue_script( $handle );
+		wp_add_inline_script( $handle, $script );
+
+		return '<span id="footer-thankyou">' . $footer_text . '</span>';
+	}
+
+	/**
+	 * Remember that the admin footer rating link was clicked.
+	 *
+	 * @since 1.2.6
+	 */
+	public function wdevs_tab_notifier_footer_rated_action() {
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), self::AJAX_NONCE_ACTION_FOOTER_RATED ) ) {
+			wp_die( -1 );
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( -1 );
+		}
+
+		update_option( 'wdevs_tab_notifier_admin_footer_text_rated', 1 );
+		wp_die();
 	}
 
 	/**

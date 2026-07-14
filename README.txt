@@ -3,7 +3,7 @@ Contributors: wijnbergdevelopments
 Tags: browser tab, notifications, user engagement
 Requires at least: 5.0
 Tested up to: 7.0
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -62,6 +62,11 @@ To translate the messages via WPML:
 
 
 == Changelog ==
+
+= 1.2.6 =
+* Updated plugin dependencies
+* Tested WordPress 7.0.1
+* Tested WooCommerce 10.9.4
 
 = 1.2.5 =
 * Tested WordPress 7.0
