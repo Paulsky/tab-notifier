@@ -131,7 +131,7 @@ class Wdevs_Tab_Notifier_Public {
 				$enabled  = ! empty( $options['taxonomies'][ $taxonomy ]['enabled'] );
 			}
 		} elseif ( is_post_type_archive() ) {
-			$post_type = get_queried_object()->name;
+			$post_type = $this->get_current_archive_post_type();
 			$enabled   = isset( $options['post_types'][ $post_type ] ) && ! empty( $options['post_types'][ $post_type ]['enabled'] );
 		}
 
@@ -165,7 +165,7 @@ class Wdevs_Tab_Notifier_Public {
 				}
 			}
 		} elseif ( is_post_type_archive() ) {
-			$post_type = get_queried_object()->name;
+			$post_type = $this->get_current_archive_post_type();
 			if ( isset( $options['post_types'][ $post_type ] ) ) {
 				if ( ! empty( $options['post_types'][ $post_type ]['messages'] ) ) {
 					$group = 'post_types_' . $post_type . '_messages';
@@ -179,6 +179,26 @@ class Wdevs_Tab_Notifier_Public {
 		$translated_messages = $this->get_translations_for_messages($group, $messages);
 
 		return apply_filters( 'wdtano_get_translated_messages_for_current_view', $translated_messages, $options, $group, $messages );
+	}
+
+	/**
+	 * Get the post type for the current post type archive.
+	 *
+	 * WooCommerce 11.0 returns the shop page WP_Post object from
+	 * get_queried_object(), so the post_type query variable is used first.
+	 *
+	 * @since 1.2.7
+	 *
+	 * @return string Post type name, or an empty string if unavailable.
+	 */
+	private function get_current_archive_post_type() {
+		$post_type = get_query_var( 'post_type' );
+
+		if ( is_array( $post_type ) ) {
+			$post_type = reset( $post_type );
+		}
+
+		return is_string( $post_type ) ? $post_type : '';
 	}
 
 	/**

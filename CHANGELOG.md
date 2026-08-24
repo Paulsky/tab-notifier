@@ -1,6 +1,12 @@
 # Changelog
 All notable changes to the Tab Return Notifier plugin will be documented in this file.
 
+## [1.2.7] - 2026-08-22
+### Updated
+- Fixed post type detection on the WooCommerce shop page
+- Tested WordPress 7.1
+- Tested WooCommerce 11.0.1
+
 ## [1.2.6] - 2026-07-14
 ### Updated
 - Plugin dependencies
