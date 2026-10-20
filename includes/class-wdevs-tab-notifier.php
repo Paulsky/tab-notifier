@@ -185,6 +185,7 @@ class Wdevs_Tab_Notifier {
 		$plugin_public = new Wdevs_Tab_Notifier_Public( $this->get_plugin_name(), $this->get_version() );
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
+		$this->loader->add_action( 'template_redirect', $plugin_public, 'refresh_page_messages' );
 
 		//AJAX Requests
 		$this->loader->add_action( 'wp_ajax_' . Wdevs_Tab_Notifier_Public::AJAX_ACTION_RENDER, $plugin_public, Wdevs_Tab_Notifier_Public::AJAX_ACTION_RENDER . '_action' );

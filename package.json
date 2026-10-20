@@ -1,13 +1,11 @@
 {
 	"name": "wdevs-tab-notifier",
-	"version": "1.2.7",
+	"version": "1.2.8",
 	"description": "Bring visitors back to your site with animated tab notifications triggered when they switch to another browser tab.",
 	"author": "Wijnberg Developments",
 	"license": "GPL-2.0-or-later",
 	"main": "admin/js/wdevs-tab-notifier-admin.js",
 	"scripts": {
-		"preinstall": "powershell -Command \"nvm use $(Get-Content .nvmrc)",
-		"prestart": "powershell -Command \"nvm use $(Get-Content .nvmrc)",
 		"build": "wp-scripts build",
 		"check-engines": "wp-scripts check-engines",
 		"check-licenses": "wp-scripts check-licenses",
@@ -17,13 +15,17 @@
 		"lint:md:docs": "wp-scripts lint-md-docs",
 		"lint:pkg-json": "wp-scripts lint-pkg-json",
 		"packages-update": "wp-scripts packages-update",
-		"plugin-zip": "wp-scripts plugin-zip --root-folder=tab-return-notifier",
+		"plugin-zip": "npm run build && node scripts/build-plugin.cjs",
+		"release-notes": "node scripts/prepare-release.cjs",
+		"version:set": "node scripts/version.cjs",
+		"deploy": "npm run format && npm run plugin-zip",
 		"start": "wp-scripts start",
 		"test:e2e": "wp-scripts test-e2e",
 		"test:unit": "wp-scripts test-unit-js"
 	},
 	"devDependencies": {
 		"@wordpress/scripts": "^32.6.0",
+		"adm-zip": "^0.5.16",
 		"copy-webpack-plugin": "^14.0.0"
 	},
 	"dependencies": {

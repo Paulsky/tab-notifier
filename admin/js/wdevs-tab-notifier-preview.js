@@ -11,19 +11,6 @@ import WtnAnimator from '../../includes/js/wdevs-tab-notifier-animator';
 			messages: [],
 		};
 
-		const faviconHolder = document.getElementById( 'wdtano-tab-favicon' );
-		if (
-			faviconHolder &&
-			( ! faviconHolder.src || faviconHolder.src === '' )
-		) {
-			const favicon = document.querySelector( 'link[rel~="icon"]' );
-			if ( favicon ) {
-				faviconHolder.src = favicon?.length
-					? favicon[ 0 ].href
-					: favicon?.href;
-			}
-		}
-
 		const animator = new WtnAnimator( {
 			animation: viewConfig.animation,
 			speed: viewConfig.speed,

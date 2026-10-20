@@ -147,13 +147,14 @@ class Wdevs_Tab_Notifier_Public {
 	public function get_templates_for_current_view() {
 		$options = get_option( 'wdevs_tab_notifier_options', $this->get_default_settings() );
 
-		$group = 'general_messages';
+		$group    = 'general_messages';
 		$messages = $options['general']['messages'];
 
 		if ( is_singular() ) {
 			$post_type = get_post_type();
 			if ( ! empty( $options['post_types'][ $post_type ]['messages'] ) ) {
-				$messages = $this->get_translations_for_messages( 'post_types_' . $post_type . '_messages', $options['post_types'][ $post_type ]['messages'] );
+				$group    = 'post_types_' . $post_type . '_messages';
+				$messages = $options['post_types'][ $post_type ]['messages'];
 			}
 		} elseif ( is_category() || is_tag() || is_tax() ) {
 			$queried_object = get_queried_object();
@@ -174,9 +175,9 @@ class Wdevs_Tab_Notifier_Public {
 			}
 		}
 
-		$messages = apply_filters( 'wdtano_get_messages_for_current_view', $messages, $options, $group );;
+		$messages = apply_filters( 'wdtano_get_messages_for_current_view', $messages, $options, $group );
 
-		$translated_messages = $this->get_translations_for_messages($group, $messages);
+		$translated_messages = $this->get_translations_for_messages( $group, $messages );
 
 		return apply_filters( 'wdtano_get_translated_messages_for_current_view', $translated_messages, $options, $group, $messages );
 	}
@@ -231,8 +232,23 @@ class Wdevs_Tab_Notifier_Public {
 	}
 
 	/**
-	 * AJAX request
-	 * Render the shortcode by AJAX request
+	 * Refresh messages after WordPress has resolved the original frontend page.
+	 *
+	 * @since 1.2.8
+	 */
+	public function refresh_page_messages() {
+		if ( ! isset( $_POST['wdtano_page_request'], $_POST['action'] ) ||
+			 '1' !== $_POST['wdtano_page_request'] ||
+			 self::AJAX_ACTION_RENDER !== $_POST['action'] ) {
+			return;
+		}
+
+		nocache_headers();
+		$this->get_messages_action();
+	}
+
+	/**
+	 * Return the processed messages for the current request.
 	 *
 	 * @since 1.0.0
 	 */

@@ -25,10 +25,11 @@ import WtnAnimator from '../../includes/js/wdevs-tab-notifier-animator';
 				const data = {
 					action: viewConfig.messagesAction,
 					nonce: viewConfig.nonce,
+					wdtano_page_request: '1',
 				};
 
 				jQuery.post(
-					viewConfig.ajaxUrl,
+					window.location.href,
 					data,
 					function ( response ) {
 						if ( response.success ) {

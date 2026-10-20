@@ -220,7 +220,7 @@ class Wdevs_Tab_Notifier_Admin_View {
 	 * @since      1.0.0
 	 */
 	protected function render_preview_tab(): void {
-		$favicon_url = get_site_icon_url();
+		$favicon_url = get_site_icon_url( 32, includes_url( 'images/w-logo-blue-white-bg.png' ) );
 		?>
         <h2><?php esc_html_e( 'Preview', 'tab-return-notifier' ); ?></h2>
         <p><?php esc_html_e( 'Please see the preview below. Note that only the general messages are displayed, and all variables are placeholder data.', 'tab-return-notifier' ); ?></p>

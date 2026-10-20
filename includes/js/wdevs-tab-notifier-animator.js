@@ -19,16 +19,25 @@ class WtnAnimator {
 	init( options ) {
 		const vm = this;
 		vm.settings = jQuery.extend( {}, vm.settings, options );
+		vm.settings.originalTitle = document.title;
 		if ( ! vm.settings.preview ) {
-			vm.settings.originalTitle = document.title;
+			vm.settings.isTabActive = ! document.hidden;
 			vm.setupEventHandlers();
-		} else {
-			vm.startAnimation();
 		}
+		vm.setMessages( vm.settings.messages );
 	}
 
 	setMessages( messages ) {
-		this.settings.messages = messages;
+		this.settings.messages = Array.isArray( messages )
+			? messages.filter(
+					( message ) =>
+						typeof message === 'string' && message.trim() !== ''
+			  )
+			: [];
+
+		if ( this.settings.preview || ! this.settings.isTabActive ) {
+			this.startAnimation();
+		}
 	}
 
 	setupEventHandlers() {
@@ -36,19 +45,29 @@ class WtnAnimator {
 
 		document.addEventListener( 'visibilitychange', function () {
 			if ( document.hidden ) {
+				if ( vm.settings.isTabActive ) {
+					vm.settings.originalTitle = document.title;
+				}
 				vm.settings.isTabActive = false;
 				vm.startAnimation();
 			} else {
-				vm.updateTitleWithMessage( vm.settings.originalTitle );
+				const wasInactive = ! vm.settings.isTabActive;
 				vm.settings.isTabActive = true;
 				vm.stopAnimation();
+				if ( wasInactive ) {
+					vm.updateTitleWithMessage( vm.settings.originalTitle );
+				}
 			}
 		} );
 	}
 
 	startAnimation() {
-		if ( this.settings.isTabActive && ! this.settings.preview ) return;
 		this.stopAnimation();
+		if ( this.settings.isTabActive && ! this.settings.preview ) return;
+		if ( this.settings.messages.length === 0 ) {
+			this.updateTitleWithMessage( this.settings.originalTitle );
+			return;
+		}
 
 		if ( this.settings.animation === 'rotating' ) {
 			this.startRotatingAnimation();
